@@ -1,0 +1,12 @@
+node_modules
+dist
+.git
+.env
+.env.*
+data
+coverage
+downloads
+attachments
+*.log
+
+inspection

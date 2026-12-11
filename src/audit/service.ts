@@ -1,0 +1,9 @@
+import { randomUUID } from 'node:crypto';
+import type { DatabaseAdapter } from '../db/adapter.js';
+
+export interface AuditInput { toolAction:string; accountId?:string|null; targetMessageId?:string|null; targetThreadId?:string|null; success:boolean; callerClient?:string|null; reasonContext?:string|null; metadata?:Record<string,unknown>; errorCode?:string|null }
+export class AuditService {
+  constructor(private db:DatabaseAdapter){}
+  async write(x:AuditInput):Promise<void>{await this.db.run(`INSERT INTO audit_logs(id,timestamp,tool_action,account_id,target_message_id,target_thread_id,success,caller_client,reason_context,metadata_json,error_code) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,[randomUUID(),new Date().toISOString(),x.toolAction,x.accountId||null,x.targetMessageId||null,x.targetThreadId||null,x.success?1:0,x.callerClient||null,(x.reasonContext||'').slice(0,500)||null,JSON.stringify(x.metadata||{}),x.errorCode||null]);}
+  async search(f:{account_id?:string;tool_action?:string;success?:boolean;after?:string;before?:string;limit?:number}){const where:string[]=[];const p:unknown[]=[];const add=(sql:string,v:unknown)=>{p.push(v);where.push(sql.replace('?',`$${p.length}`));};if(f.account_id)add('account_id=?',f.account_id);if(f.tool_action)add('tool_action=?',f.tool_action);if(f.success!==undefined)add('success=?',f.success?1:0);if(f.after)add('timestamp>=?',f.after);if(f.before)add('timestamp<?',f.before);const limit=Math.min(500,Math.max(1,Number(f.limit)||100));p.push(limit);const rows=await this.db.all<any>(`SELECT id,timestamp,tool_action,account_id,target_message_id,target_thread_id,success,caller_client,reason_context,metadata_json,error_code FROM audit_logs ${where.length?'WHERE '+where.join(' AND '):''} ORDER BY timestamp DESC LIMIT $${p.length}`,p);return rows.map((r:any)=>({...r,success:Boolean(r.success),metadata:JSON.parse(r.metadata_json||'{}'),metadata_json:undefined}));}
+}

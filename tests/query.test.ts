@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {buildGmailQuery} from '../src/gmail/query.js';
+test('structured search builds Gmail syntax without recency cap',()=>{const q=buildGmailQuery('',{from:'mario@example.com',subject_contains:'fattura Enel',after:'2022-01-01',before:'2026-01-01',has_attachment:true,is_unread:true});assert.match(q,/from:mario@example.com/);assert.match(q,/subject:"fattura Enel"/);assert.match(q,/after:2022\/01\/01/);assert.match(q,/before:2026\/01\/01/);assert.match(q,/has:attachment/);assert.match(q,/is:unread/);});
+test('invalid date is rejected',()=>{assert.throws(()=>buildGmailQuery('',{after:'01-01-2024'}),/Invalid Gmail search date/);});

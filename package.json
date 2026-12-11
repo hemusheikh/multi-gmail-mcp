@@ -1,0 +1,45 @@
+{
+  "name": "multi-gmail-mcp",
+  "version": "2.0.0",
+  "type": "module",
+  "description": "Production multi-account Gmail control plane with MCP and HTTP adapters.",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "node scripts/lint.mjs",
+    "test": "npm run build --silent && node --test dist/tests/*.test.js",
+    "check": "npm run typecheck && npm run lint && npm test && npm run build",
+    "db:migrate": "npm run build --silent && node --env-file-if-exists=.env dist/scripts/db-migrate.js",
+    "dev": "npm run build --silent && node --env-file-if-exists=.env dist/src/stdio.js",
+    "start": "node --env-file-if-exists=.env dist/src/stdio.js",
+    "start:http": "node --env-file-if-exists=.env dist/src/http/server.js",
+    "account:add": "npm run build --silent && node --env-file-if-exists=.env dist/src/cli.js account:add",
+    "account:list": "npm run build --silent && node --env-file-if-exists=.env dist/src/cli.js account:list",
+    "account:rename": "npm run build --silent && node --env-file-if-exists=.env dist/src/cli.js account:rename",
+    "account:disable": "npm run build --silent && node --env-file-if-exists=.env dist/src/cli.js account:disable",
+    "account:enable": "npm run build --silent && node --env-file-if-exists=.env dist/src/cli.js account:enable",
+    "account:reconnect": "npm run build --silent && node --env-file-if-exists=.env dist/src/cli.js account:reconnect",
+    "account:remove": "npm run build --silent && node --env-file-if-exists=.env dist/src/cli.js account:remove",
+    "key:generate": "node scripts/generate-key.mjs",
+    "scheduler": "npm run build --silent && node --env-file-if-exists=.env dist/src/scheduler.js",
+    "security:audit": "npm audit --omit=dev --audit-level=high",
+    "account:permissions": "npm run build --silent && node --env-file-if-exists=.env dist/src/cli.js account:permissions",
+    "inspect": "node scripts/inspect.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/node": "2.1.2",
+    "@modelcontextprotocol/server": "2.4.0",
+    "googleapis": "176.0.0",
+    "pg": "8.23.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "24.13.3",
+    "@types/pg": "8.23.1",
+    "typescript": "6.0.3"
+  },
+  "license": "MIT"
+}

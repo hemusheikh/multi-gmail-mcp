@@ -1,0 +1,22 @@
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { buildToolRegistry } from '../dist/src/mcp/tool-registry.js';
+import { closeDatabase } from '../dist/src/db/index.js';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const target = resolve(process.argv[2] || 'inspection');
+const metadata = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8'));
+const registry = await buildToolRegistry();
+const items = [...registry.values()];
+const esc = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+const css = `*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:-apple-system,Helvetica,Arial,sans-serif;background:#f5f7fb;color:#142133}main{padding:110px 140px}header{padding:28px 40px;background:#1f554b;color:#fff;border-radius:20px;font-size:27px;font-weight:700;letter-spacing:1px}h1{font-size:76px;line-height:1.08;margin:80px 0 20px}.sub{color:#47586a;font-size:34px;margin-bottom:65px}.box{background:white;border:2px solid #d5e0dc;border-radius:28px;padding:55px;box-shadow:0 12px 40px #1a3b2b10}.row{font-size:28px;line-height:1.35;padding:15px 8px;border-bottom:1px solid #e4e9e6;overflow-wrap:anywhere}.row strong{display:block;font-size:31px;color:#0c4e3f}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 55px}footer{color:#526a5f;font-size:27px;margin-top:55px}nav a{display:inline-block;margin:0 30px 0 0;color:#14584b}`;
+const row = (label, value) => `<div class="row"><strong>${esc(label)}</strong>${esc(value)}</div>`;
+const page = (title, subtitle, body) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>${css}</style></head><body><main><header>MULTI-ACCOUNT GMAIL MCP</header><h1>${esc(title)}</h1><div class="sub">${esc(subtitle)}</div><section class="box">${body}</section><footer>Generated from the locally installed server. No mailbox content is displayed.<nav><a href="overview.html">Overview</a><a href="tools.html">All tools</a><a href="details.html">Selected tools</a></nav></footer></main></body></html>`;
+const selected = new Set(['email_accounts_list','email_search','email_search_all_accounts','email_draft_create','email_delete_permanently']);
+await mkdir(target, {recursive:true});
+await writeFile(resolve(target,'overview.html'), page('Server overview','Metadata and tools loaded from this installation',row('Package',metadata.name)+row('Version',metadata.version)+row('Tool count',items.length)+row('Transport','MCP stdio; HTTP adapter available when configured')));
+await writeFile(resolve(target,'tools.html'), page('Tools available',`${items.length} names returned by the tool registry`,'<div class="grid">'+items.map(t=>`<div class="row">${esc(t.name)}</div>`).join('')+'</div>'));
+await writeFile(resolve(target,'details.html'), page('Selected tools','Descriptions from the tool registry',items.filter(t=>selected.has(t.name)).map(t=>row(t.name,t.description)).join('')));
+await closeDatabase();
+console.log(`Inspection generated: ${items.length} tools; overview.html, tools.html, details.html`);
