@@ -37,6 +37,4 @@ Permanent deletion requires the full scope, a global flag, per-account permissio
 
 Run `npm run inspect` to generate three local HTML inspection pages from the tool registry; no mailbox contents are shown. Open `inspection/overview.html` in a browser. Run `npm test` for tests and `npm run lint` for static checks. The Dockerfile builds the HTTP adapter, which requires explicit configuration before startup. A live Google connection requires the user's own credentials and consent and is not part of the automated test.
 
-## More tools
-
-[Centro Command on Gumroad](https://centrofounder.gumroad.com)
+More tools: https://centrofounder.gumroad.com
